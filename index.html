@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <link rel="stylesheet" href="style.css">
+  
+</head>
+<body>
+
+    <div class="container">
+        <h1>Generate a secure password</h1>
+        
+        <div class="password-display" id="passwordDisplay">
+            <span id="password">OwGkxC5zcUWfAH6y0Qu.</span>
+            <i class="fas fa-copy" id="copyIcon"></i>
+        </div>
+        
+        <div class="options-panel">
+            <h2>Customize your password</h2>
+            
+            <div class="option-group">
+                <label class="option-label">
+                    <i class="fas fa-font"></i>Uppercase
+                </label>
+                <label class="toggle">
+                    <input type="checkbox" id="uppercase" checked>
+                    <span class="slider"></span>
+                </label>
+            </div>
+            
+            <div class="option-group">
+                <label class="option-label">
+                    <i class="fas fa-text-height"></i>Lowercase
+                </label>
+                <label class="toggle">
+                    <input type="checkbox" id="lowercase" checked>
+                    <span class="slider"></span>
+                </label>
+            </div>
+            
+            <div class="option-group">
+                <label class="option-label">
+                    <i class="fas fa-hashtag"></i>Numeric
+                </label>
+                <label class="toggle">
+                    <input type="checkbox" id="numeric" checked>
+                    <span class="slider"></span>
+                </label>
+            </div>
+            
+            <div class="option-group">
+                <label class="option-label">
+                    <i class="fas fa-asterisk"></i>Symbols
+                </label>
+                <label class="toggle">
+                    <input type="checkbox" id="symbols" checked>
+                    <span class="slider"></span>
+                </label>
+            </div>
+            
+            <div class="option-group">
+                <label class="option-label">
+                    <i class="fas fa-ruler"></i>Length:
+                </label>
+                <div class="length-control">
+                    <span class="length-value" id="lengthValue">20</span>
+                    <input type="range" id="lengthSlider" min="6" max="30" value="20">
+                </div>
+            </div>
+            
+            <div class="strength-meter">
+                <div class="strength-section" id="strength1"></div>
+                <div class="strength-section" id="strength2"></div>
+                <div class="strength-section" id="strength3"></div>
+                <div class="strength-section" id="strength4"></div>
+                <div class="strength-section" id="strength5"></div>
+            </div>
+            <div class="strength-label" id="strengthLabel">Strong password</div>
+        </div>
+        
+        <button class="btn-generate" id="generateBtn">
+            <i class="fas fa-key"></i> Generate
+        </button>
+         <footer>
+            Made with  by  <span style="color: #e74c3c;">♥</span> <span>Kashyap Meral</span>
+       </footer>
+    </div>
+    <div class="notification" id="notification">Password copied to clipboard!</div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Elements
+            const passwordDisplay = document.getElementById('password');
+            const copyIcon = document.getElementById('copyIcon');
+            const generateBtn = document.getElementById('generateBtn');
+            const lengthSlider = document.getElementById('lengthSlider');
+            const lengthValue = document.getElementById('lengthValue');
+            const uppercase = document.getElementById('uppercase');
+            const lowercase = document.getElementById('lowercase');
+            const numeric = document.getElementById('numeric');
+            const symbols = document.getElementById('symbols');
+            const notification = document.getElementById('notification');
+            const strengthSections = [
+                document.getElementById('strength1'),
+                document.getElementById('strength2'),
+                document.getElementById('strength3'),
+                document.getElementById('strength4'),
+                document.getElementById('strength5')
+            ];
+            const strengthLabel = document.getElementById('strengthLabel');
+            
+            // Character sets
+            const charSets = {
+                uppercase: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+                lowercase: 'abcdefghijklmnopqrstuvwxyz',
+                numeric: '0123456789',
+                symbols: '!@#$%^&*()_+-=[]{}|;:,.<>?'
+            };
+            
+            // Update length display
+            lengthSlider.addEventListener('input', function() {
+                lengthValue.textContent = this.value;
+                generatePassword();
+            });
+            
+            // Update password when options change
+            [uppercase, lowercase, numeric, symbols].forEach(option => {
+                option.addEventListener('change', generatePassword);
+            });
+            
+            // Generate password function
+            function generatePassword() {
+                let charset = '';
+                let password = '';
+                
+                // Build charset based on selected options
+                if (uppercase.checked) charset += charSets.uppercase;
+                if (lowercase.checked) charset += charSets.lowercase;
+                if (numeric.checked) charset += charSets.numeric;
+                if (symbols.checked) charset += charSets.symbols;
+                
+                // If no options selected, use all
+                if (!charset) {
+                    charset = charSets.uppercase + charSets.lowercase + charSets.numeric + charSets.symbols;
+                    uppercase.checked = true;
+                    lowercase.checked = true;
+                    numeric.checked = true;
+                    symbols.checked = true;
+                }
+                
+                const length = parseInt(lengthSlider.value);
+                
+                // Generate password
+                for (let i = 0; i < length; i++) {
+                    const randomIndex = Math.floor(Math.random() * charset.length);
+                    password += charset[randomIndex];
+                }
+                
+                passwordDisplay.textContent = password;
+                updatePasswordStrength(password);
+            }
+            
+            // Update password strength indicator
+            function updatePasswordStrength(password) {
+                // Reset strength indicators
+                strengthSections.forEach(section => {
+                    section.style.background = '#e9ecef';
+                });
+                
+                // Calculate strength
+                let strength = 0;
+                const length = password.length;
+                
+                if (length >= 8) strength++;
+                if (length >= 12) strength++;
+                
+                if (/[A-Z]/.test(password)) strength++;
+                if (/[a-z]/.test(password)) strength++;
+                if (/[0-9]/.test(password)) strength++;
+                if (/[^A-Za-z0-9]/.test(password)) strength++;
+                
+                // Cap strength at 5
+                strength = Math.min(strength, 5);
+                
+                // Update UI
+                for (let i = 0; i < strength; i++) {
+                    let color;
+                    if (strength < 2) color = '#e74c3c';
+                    else if (strength < 4) color = '#f39c12';
+                    else color = '#2ecc71';
+                    
+                    strengthSections[i].style.background = color;
+                }
+                
+                // Update label
+                if (strength < 2) strengthLabel.textContent = "Weak password";
+                else if (strength < 4) strengthLabel.textContent = "Medium password";
+                else if (strength < 5) strengthLabel.textContent = "Strong password";
+                else strengthLabel.textContent = "Very strong password";
+            }
+            
+            // Copy password to clipboard
+            copyIcon.addEventListener('click', function() {
+                const textarea = document.createElement('textarea');
+                textarea.value = passwordDisplay.textContent;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                
+                // Show notification
+                notification.classList.add('show');
+                setTimeout(() => {
+                    notification.classList.remove('show');
+                }, 2000);
+            });
+            
+            // Generate password on button click
+            generateBtn.addEventListener('click', generatePassword);
+            
+            // Initialize
+            generatePassword();
+        });
+    </script>
+</body>
+</html
